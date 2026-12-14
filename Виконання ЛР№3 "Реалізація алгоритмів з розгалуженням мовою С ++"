@@ -1,0 +1,108 @@
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+void task_if23();   // Завдання 1а: четверта вершина прямокутника
+void task_if10();   // Завдання 1б: змінні A і B
+void task_geom30(); // Завдання 2: потрапляння точки в фігуру 30
+
+int main() {
+    int menu;
+    cout << "Task number (1 - If23, 2 - If10, 3 - Figure 30): ";
+    cin >> menu;
+    if (!cin) {                       // перевірка: введено не число
+        cout << "Wrong input!" << endl;
+        return 0;
+    }
+    // вибір завдання
+    switch (menu) {
+    case 1: task_if23();   break;
+    case 2: task_if10();   break;
+    case 3: task_geom30(); break;
+    default: cout << "Wrong task! (Only 1,2,3)" << endl;
+    }
+    system("pause");
+    return 0;
+}
+
+// If23. Три вершини прямокутника зі сторонами, паралельними осям.
+// Знайти четверту вершину.
+void task_if23() {
+    int x1, y1, x2, y2, x3, y3;
+    cout << "************* If 23 *****************" << endl;
+    cout << "Enter x1 y1 x2 y2 x3 y3: ";
+    cin >> x1 >> y1 >> x2 >> y2 >> x3 >> y3;
+    if (!cin) {                       // перевірка на цілі числа
+        cout << "Wrong integer!" << endl;
+        return;
+    }
+    // перевірка: точки не збігаються
+    bool distinct = !(x1 == x2 && y1 == y2) &&
+                    !(x1 == x3 && y1 == y3) &&
+                    !(x2 == x3 && y2 == y3);
+    // перевірка: рівно два різні x і рівно два різні y
+    bool xOk = (x1 == x2 || x1 == x3 || x2 == x3) && !(x1 == x2 && x2 == x3);
+    bool yOk = (y1 == y2 || y1 == y3 || y2 == y3) && !(y1 == y2 && y2 == y3);
+    if (!distinct || !xOk || !yOk) {
+        cout << "These points cannot be 3 vertices of such rectangle!" << endl;
+        return;
+    }
+    int x4, y4;
+    // x4 - та координата, яка зустрічається один раз
+    if (x1 == x2)      x4 = x3;
+    else if (x1 == x3) x4 = x2;
+    else               x4 = x1;
+    if (y1 == y2)      y4 = y3;
+    else if (y1 == y3) y4 = y2;
+    else               y4 = y1;
+    cout << "Fourth vertex: (" << x4 << ", " << y4 << ")" << endl;
+}
+
+// If10. Якщо A != B, то обом присвоїти A+B, інакше обом присвоїти 0.
+void task_if10() {
+    int a, b;
+    cout << "************* If 10 *****************" << endl;
+    cout << "Enter A B: ";
+    cin >> a >> b;
+    if (!cin) {                       // перевірка на цілі числа
+        cout << "Wrong integer!" << endl;
+        return;
+    }
+    if (a != b) {
+        int sum = a + b;
+        a = sum;
+        b = sum;
+    } else {
+        a = 0;
+        b = 0;
+    }
+    cout << "A = " << a << ", B = " << b << endl;
+}
+
+// Фігура 30 (світло-зелена): коло з центром (-r, 0) і радіусом r.
+void task_geom30() {
+    double r, x, y;
+    cout << "************* Figure 30 *************" << endl;
+    cout << "Enter r: ";
+    cin >> r;
+    if (!cin || r <= 0) {             // радіус має бути додатним числом
+        cout << "Wrong radius!" << endl;
+        return;
+    }
+    cout << "Enter point (x, y): ";
+    cin >> x >> y;
+    if (!cin) {
+        cout << "Wrong coordinates!" << endl;
+        return;
+    }
+    // квадрат відстані від точки до центру кола (-r, 0)
+    double d2 = pow(x + r, 2) + y * y;
+    // частина 1: квадрат [-r;0]x[0;r] поза колом
+    bool corner = x >= -r && x <= 0 && y >= 0 && y <= r && d2 >= r * r;
+    // частина 2: трикутник (-2r,0), (-r,0), (-r,-r)
+    bool tri = x >= -2 * r && x <= -r && y <= 0 && x + y >= -2 * r;
+    if (corner || tri)
+        cout << "The point belongs to the light-green area." << endl;
+    else
+        cout << "The point does NOT belong to the light-green area." << endl;
+}
