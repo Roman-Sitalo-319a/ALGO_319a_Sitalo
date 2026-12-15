@@ -1,0 +1,160 @@
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+#include <cstdlib>   // abs
+#include <utility>
+using namespace std;
+
+// ---------- Оголошення функцій (до main) ----------
+
+// Proc19: обчислення щомісячного платежу P за кредитом
+// S - сума кредиту, r - місячна ставка (частка від 1), n - кількість місяців
+void LoanPayment(double S, double r, int n, double &P);
+// введення S, r (у відсотках), n з перевіркою; true - дані некоректні
+bool in_loan(double &S, double &r, int &n);
+// виведення платежу для одного кредиту
+void out_payment(double S, double r, int n, double P);
+// задача Proc19 цілком (процедура без параметрів)
+void task_proc19();
+
+// Proc12: впорядкування A, B, C за зростанням (вхідні й вихідні параметри)
+void SortInc3(double &A, double &B, double &C);
+// введення трьох чисел із перевіркою діапазону [-100,100]; true - помилка
+bool in_set3(double &a, double &b, double &c);
+// виведення трьох чисел у рядок
+void out_set3(double a, double b, double c);
+// задача Proc12 цілком
+void task_proc12();
+
+// Integer10: остання і середня цифри тризначного числа
+// введення тризначного числа з перевіркою; true - дані некоректні
+bool in_N(int &N);
+// підрахунок цифр: last - одиниці, mid - десятки
+void calc_digits(int N, int &last, int &mid);
+// виведення результату
+void out_digits(int last, int mid);
+// задача Integer10 цілком
+void task_int10();
+
+int main() {
+    int menu;
+    cout << "Task number (1 - Proc19, 2 - Proc12, 3 - Integer10): ";
+    cin >> menu;
+    if (!cin) {                       // перевірка: введено не число
+        cout << "Wrong input!" << endl;
+        return 0;
+    }
+    // вибір завдання
+    switch (menu) {
+    case 1: task_proc19(); break;
+    case 2: task_proc12(); break;
+    case 3: task_int10();  break;
+    default: cout << "Wrong task! (Only 1,2,3)" << endl;
+    }
+    return 0;
+}
+
+// ---------- Визначення функцій (після main) ----------
+
+// Proc19: P = S*r*(1+r)^n / ((1+r)^n - 1)
+void LoanPayment(double S, double r, int n, double &P) {
+    double k = pow(1 + r, n);         // множник (1+r)^n
+    P = S * r * k / (k - 1);          // вихідний параметр - за посиланням
+}
+
+// Введення кредиту: S > 0, r > 0 (% на місяць), n > 0
+bool in_loan(double &S, double &r, int &n) {
+    cout << "Enter S, r (% per month), n: ";
+    cin >> S >> r >> n;
+    if (cin.fail()) return true;      // помилка консольного введення
+    if (S <= 0 || r <= 0 || n <= 0) return true; // недопустимі значення
+    return false;
+}
+
+void out_payment(double S, double r, int n, double P) {
+    cout << "S = " << S << ", r = " << r << "%, n = " << n
+         << " -> P = " << fixed << setprecision(2) << P
+         << defaultfloat << setprecision(6) << endl;
+}
+
+void task_proc19() {
+    double S1, r1, S2, r2, S3, r3, P1, P2, P3;
+    int n1, n2, n3;
+    cout << "************* Proc 19 ***************" << endl;
+    // введення трьох кредитів; при першій помилці розрахунок не виконується
+    if (in_loan(S1, r1, n1) || in_loan(S2, r2, n2) || in_loan(S3, r3, n3)) {
+        cout << "Wrong data! S, r, n must be positive numbers." << endl;
+        return;
+    }
+    // три виклики процедури для трьох різних кредитів (без циклів)
+    LoanPayment(S1, r1 / 100, n1, P1);
+    LoanPayment(S2, r2 / 100, n2, P2);
+    LoanPayment(S3, r3 / 100, n3, P3);
+    out_payment(S1, r1, n1, P1);
+    out_payment(S2, r2, n2, P2);
+    out_payment(S3, r3, n3, P3);
+}
+
+// Proc12: три порівняння з обміном замість циклу
+void SortInc3(double &A, double &B, double &C) {
+    if (A > B) swap(A, B);            // найменше - в A серед A, B
+    if (B > C) swap(B, C);            // найбільше - в C
+    if (A > B) swap(A, B);            // остаточно впорядковуємо A, B
+}
+
+bool in_set3(double &a, double &b, double &c) {
+    cout << "Enter three numbers [-100,100]: ";
+    cin >> a >> b >> c;
+    if (cin.fail()) return true;
+    if (a < -100 || a > 100 || b < -100 || b > 100 || c < -100 || c > 100)
+        return true;                  // вихід за діапазон
+    return false;
+}
+
+void out_set3(double a, double b, double c) {
+    cout << a << " " << b << " " << c << endl;
+}
+
+void task_proc12() {
+    double a1, b1, c1, a2, b2, c2;
+    cout << "************* Proc 12 ***************" << endl;
+    if (in_set3(a1, b1, c1) || in_set3(a2, b2, c2)) {
+        cout << "Wrong data! Numbers must be in [-100,100]." << endl;
+        return;
+    }
+    SortInc3(a1, b1, c1);             // впорядкування першого набору
+    SortInc3(a2, b2, c2);             // впорядкування другого набору
+    cout << "Sorted set 1: "; out_set3(a1, b1, c1);
+    cout << "Sorted set 2: "; out_set3(a2, b2, c2);
+}
+
+// Integer10: тризначне число, |N| від 100 до 999
+bool in_N(int &N) {
+    cout << "Enter three-digit integer N: ";
+    cin >> N;
+    if (cin.fail()) return true;      // не ціле
+    if (abs(N) < 100 || abs(N) > 999) return true; // не тризначне
+    return false;
+}
+
+void calc_digits(int N, int &last, int &mid) {
+    N = abs(N);                       // для від'ємних чисел
+    last = N % 10;                    // одиниці
+    mid = N / 10 % 10;                // десятки
+}
+
+void out_digits(int last, int mid) {
+    cout << "Last digit: " << last << endl;
+    cout << "Middle digit: " << mid << endl;
+}
+
+void task_int10() {
+    int N, last, mid;
+    cout << "************* Integer 10 ************" << endl;
+    if (in_N(N))
+        cout << "N must be a three-digit integer!" << endl;
+    else {
+        calc_digits(N, last, mid);
+        out_digits(last, mid);
+    }
+}
